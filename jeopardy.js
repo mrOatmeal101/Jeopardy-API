@@ -1,22 +1,4 @@
-// categories is the main data structure for the app; it looks like this:
 
-//  [
-//    { title: "Math",
-//      clues: [
-//        {question: "2+2", answer: 4, showing: null},
-//        {question: "1+1", answer: 2, showing: null}
-//        ...
-//      ],
-//    },
-//    { title: "Literature",
-//      clues: [
-//        {question: "Hamlet Author", answer: "Shakespeare", showing: null},
-//        {question: "Bell Jar Author", answer: "Plath", showing: null},
-//        ...
-//      ],
-//    },
-//    ...
-//  ]
 const spinner = document.querySelector("#spinner")
 const header = document.querySelector('header')
 const button = document.createElement('button')
@@ -36,14 +18,9 @@ const newBoard =
     [800, 800, 800 , 800, 800, 800],
     [1000, 1000, 1000 , 1000, 1000, 1000]]
 
-let gameOver = false;
-
-
-/** Get NUM_CATEGORIES random category from API.
- *
- * Returns array of category ids
- */
-
+// function that makes the get request to the API to get the catigories needed so that 
+// the ids can be extracted for the next function getCategory(catId)
+// this returns an array of ids. 
 async function getCategoryIds() {
     const catResponse = await axios.get('https://rithm-jeopardy.herokuapp.com/api/categories?',
         {params: {
@@ -57,11 +34,12 @@ async function getCategoryIds() {
     const catArry = []
     let storedNums = [];
     
-    // loop over catData and gen a random number that is then used as the index for catData 
-    // so that 6 random categories are selected each time.
+// loop over catData and gen a random number that is then used as the index for catData 
+// so that 6 random categories are selected each time.
     while(catArry.length < WIDTH){
         let ranNum = Math.floor(Math.random() * catData.length)
         // console.log(ranNum)
+// if statement to prevent duplicate categories from appearing
         if(!storedNums.includes(ranNum)){
             catArry.push(catData[ranNum])
             storedNums.push(ranNum);
@@ -70,7 +48,7 @@ async function getCategoryIds() {
     // console.log(catArry)
     // console.log(storedNums)
     
-    // getting ids from the catArry which selects 6 random categories 
+// getting ids from the catArry which selects 6 random categories 
     const catIds = catArry.map(function(id){
         return id.id
     })
@@ -79,18 +57,8 @@ async function getCategoryIds() {
 
 }
 
-/** Return object with data about a category:
- *
- *  Returns { title: "Math", clues: clue-array }
- *
- * Where clue-array is:
- *   [
- *      {question: "Hamlet Author", answer: "Shakespeare", showing: null},
- *      {question: "Bell Jar Author", answer: "Plath", showing: null},
- *      ...
- *   ]
- */
-
+// this function makes the get request to get the the clues for each category id that is plugged in.
+// it returns each clue as a seperate item so that each one is added to the global categories array located above.
 async function getCategory(catId) {
     // second attempt using Promise.all to run in parallel 
     const catData = await axios.get("https://rithm-jeopardy.herokuapp.com/api/category?",
@@ -112,19 +80,12 @@ async function getCategory(catId) {
     const categoryData = {title: title, clues: clues.map(function(data){
         return {question: data.question, answer: data.answer, showing: null}
     })}
-
+    // console.log(categoryData)
     return categoryData
 
 }
 
-/** Fill the HTML table#jeopardy with the categories & cells for questions.
- *
- * - The <thead> should be filled w/a <tr>, and a <td> for each category
- * - The <tbody> should be filled w/NUM_QUESTIONS_PER_CAT <tr>s,
- *   each with a question for each category in a <td>
- *   (initally, just show a "?" where the question/answer would go.)
- */
-
+// function that takes the data pulled from above and makes the DOM table and fills the global array board from above.
 async function fillTable() {
     const htmlBoard = document.querySelector("#board")
     const thead = document.createElement("thead")
@@ -132,6 +93,7 @@ async function fillTable() {
     const tbody = document.createElement("tbody")
     top.setAttribute("id", "categories");
 
+// loops that is populating the global array board with the information from getCategory().
    for(let y = 0; y < categories.length; y++){
     // console.log(`y is ${y}`)
         board[y] = []
@@ -142,6 +104,7 @@ async function fillTable() {
         }
     }
 
+// loop that is making the categories row which is pulled from the global categories array from above.
     for(let i = 0; i < categories.length; i++){
         // console.log(categories[i].title)
         const tableHeader = document.createElement("th")
@@ -150,9 +113,9 @@ async function fillTable() {
         thead.append(top)
     }
 
+// loops that are creating the data cells for the table and adding ids which are used for handleClick().
     for(let y = 0; y < board[0].length; y++){
         const tableRow = document.createElement("tr")
-
         for(let x = 0; x < categories.length; x++){
             const tableCell = document.createElement("td")
             // cell.setAttribute("id", `y is ${y} - x is ${x}`)
@@ -165,11 +128,14 @@ async function fillTable() {
     }
 
     htmlBoard.append(thead, tbody)
-    
+
+// the eventListener for the table that allows user to click on the data cells.
     tbody.addEventListener('click', handleClick)
 
     // console.log(board.length)
 
+// loops that add the dollar amounts to the data cells for the intro of the game.
+// uses the pre-made global array newBoard to get the dollar amounts for each cell.
     for(let y = 0; y < categories.length; y++){
         // console.log(board[y])
         for(let x = 0; x < categories[y].clues.length; x++){
@@ -178,36 +144,26 @@ async function fillTable() {
             cell.textContent = `$${newBoard[x][y]}`
         }
     }
-
-    //     for(let y = 0; y < categories.length; y++){
-    //     // console.log(board[y])
-    //     for(let x = 0; x < categories[y].clues.length; x++){
-    //         // console.log(y,x)
-    //         let question = document.getElementById(`${x}-${y}`)
-    //         question.textContent = board[y][x].question
-    //     }
-    // }
     
-    console.log(board)
+    // console.log(board)
 }
 
-/** Handle clicking on a clue: show the question or answer.
- *
- * Uses .showing property on clue to determine what to show:
- * - if currently null, show question & set .showing to "question"
- * - if currently "question", show answer & set .showing to "answer"
- * - if currently "answer", ignore click
- * */
-
+// function that handles the click events when a user clicks on a cell in the table.
 function handleClick(evt) {
+// setting so that when a user clicks on a data cell it stores the id inside of the variables row and column
+// this is so that you can match the id of the data cell with the array indexes of board.
     let row = evt.target.id[0]
     let column = evt.target.id[2]
-    console.log(row, column)
+    // console.log(row, column)
     // console.log(board[`${column}`][`${row}`])
+// this is where you are pulling the question/answer from the global array board.
     let click = board[`${column}`][`${row}`]
-    console.log(click)
+    // console.log(click)
+// this is where you are selecting which data cell to be used. 
     let cell = document.getElementById(`${row}-${column}`)
 
+// if statemant that allows yous to input the data from "board" into the DOM element that has the matching id of the 
+// board array indexes. 
     if(cell && click.showing === null){
         cell.classList.value = "showing-question"
         cell.textContent = click.question
@@ -215,22 +171,20 @@ function handleClick(evt) {
 
     }
 
+// this is switching from showing the questions to showing the answers which is also stored in "board".
     else if(cell && click.showing !== null){
         cell.classList.value = "showing-answer"
         cell.textContent = click.answer
         click.showing = "answer"
     }
 
+// else if so that if the answer is showing it does nothing. 
     else if(click.showing === "answer"){
         return
     }
-
 }
 
-/** Wipe the current Jeopardy board, show the loading spinner,
- * and update the button used to fetch data.
- */
-
+// the 2 functions to change the class of the added spinner from Font Awesome's CSS library.
 function showSpinner() {
     spinner.classList.remove("hidden")
 }
@@ -239,6 +193,7 @@ function hideSpinner() {
     spinner.classList.add("hidden")
 }
 
+// function that starts the game and switches the start button text to restart 
 function showLoadingView() {
         button.addEventListener('click', async function(){
             showSpinner();
@@ -252,10 +207,10 @@ function showLoadingView() {
             
             hideSpinner()
         })
-    
 }
-/** Remove the loading spinner and update the button used to fetch data. */
 
+// this function handles what happens when you click the button when the textContent is equal to restart.
+// which it will delete the current table and rerun setupAndStart()
 async function hideLoadingView() {
     const table = document.querySelector("#board")
     if(table){
@@ -269,13 +224,8 @@ async function hideLoadingView() {
     await setupAndStart()
 }
 
-/** Start game:
- *
- * - get random category Ids
- * - get data for each category
- * - create HTML table
- * */
-
+// function that connects getCategoryIds and getCategory() so that the global array "categories"
+// is populated with data from the API. 
 async function setupAndStart() {
     const catIds = await getCategoryIds();
     // console.log(catIds)
@@ -290,123 +240,3 @@ async function setupAndStart() {
 }  
 
 showLoadingView()
-// setupAndStart()
-
-/** On click of start / restart button, set up game. */
-
-// TODO
-
-/** On page load, add event handler for clicking clues */
-
-// TODO
-
-
-
-// async function setupAndStart() {
-//     // const getCats = 
-//     // const catResponse = await axios.get('https://rithm-jeopardy.herokuapp.com/api/categories?',
-//     //     {params: {
-//     //         count: '15'
-//     //     }}
-//     // )
-
-//     // const catData = catResponse.data
-//     // console.log(catData)
-
-//     // getCategoryIds(catData)
-
-//     // // const WIDTH = 6
-
-//     // const catArry = []
-//     // let storedNums = [];
-    
-//     // // loop over catData and gen a random number that is then used as the index for catData 
-//     // // so that 6 random categories are selected each time.
-//     // while(catArry.length < WIDTH){
-//     //     let ranNum = Math.floor(Math.random() * catData.length)
-//     //     // console.log(ranNum)
-//     //     if(!storedNums.includes(ranNum)){
-//     //         catArry.push(catData[ranNum])
-//     //         storedNums.push(ranNum);
-//     //     }
-//     // }
-//     // console.log(catArry)
-//     // // console.log(storedNums)
-
-//     // const catTitle = catArry.map(function(title){
-//     //     return title.title
-//     // })
-//     // console.log(catTitle)
-    
-//     // // first attempt at getting ids but moved to 2nd one below as this grabs all ids not just the selected 6. 
-//     // // const catIds = catData.map(function(id){
-//     // //     return id.id
-//     // // }) // console.log(catIds)
-    
-//     // // getting ids from the catArry which selects 6 random categories 
-//     // const catIds = catArry.map(function(id){
-//     //     return id.id
-//     // })
-
-//     // // second attempt using Promise.all to run in parallel 
-//     // const questionData = await Promise.all(catIds.map(async function(data){
-//     //     return axios.get("https://rithm-jeopardy.herokuapp.com/api/category?",
-//     //     {params: {
-//     //         id: data
-//     //     }}
-//     // )
-//     // })) 
-    
-//     // console.log(questionData)
-
-//     // first attempt at getting all of the question data using a for of loop 
-//     // const questionData = []
-//     // for(id of catIds){
-//     //     questionData.push(await axios.get("https://rithm-jeopardy.herokuapp.com/api/category?",
-//     //     {params: {
-//     //         id: id
-//     //     }}))
-        
-//     // } 
-
-//     // const clues = questionData.map(function(data){
-//     //     return data.data.clues
-//     // })
-
-//     // console.log(clues)
-
-//     // const board = []
-//     // const htmlBoard = document.querySelector("#board")
-//     // const top = document.createElement("tr");
-//     // top.setAttribute("id", "column-top");
-
-//     // for(let i = 0; i < catArry.length; i++){
-//     //     const tableHeader = document.createElement("th")
-//     //     tableHeader.textContent = catTitle[i]
-//     //     top.append(tableHeader)
-//     // }
-
-//     // htmlBoard.append(top)
-
-//     // for(let i = 0; i < catArry.length - 1; i++){
-//     //     board[i] = []
-//     //     const tableRow = document.createElement("tr")
-//     //     htmlBoard.append(tableRow)
-//     //     for(let j = 0; j < clues.length; j++){
-//     //         board[i][j] = null;
-//     //         const tableData = document.createElement("td")
-//     //         htmlBoard.append(tableData)
-//     //     }
-    
-        
-//     // }
-
-//     // console.log(board)
-
-// }  
-
-
-
-
-    
-
