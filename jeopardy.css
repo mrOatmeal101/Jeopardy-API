@@ -1,0 +1,127 @@
+/* some colors you may find useful:
+  #115ff4
+  #060ce9
+  #28a200
+  #8d2ab5
+  #74119c
+*/
+body {
+  background-color: #115ff4;
+}
+
+header {
+  margin-bottom: 0;
+  font-size: 1em;
+  color: white;
+  text-align: center;
+}
+
+h1 {  
+  display: block;
+  font-size: 3em;
+  margin-block-start: .2em;
+  margin-block-end: .2em;
+  margin-inline-start: 0px;
+  margin-inline-end: 0px;
+  font-weight: bold;
+}
+
+#start {
+  background-color: #8d2ab5;
+  padding: 1em 3em;
+  border: none;
+  border-radius: .5em;
+  color: white;
+  font-size: 1em;
+  margin: .5em 0;
+}
+
+#start:hover {
+  background-color: #74119c;
+  cursor: pointer;
+}
+
+#board th {
+  /* width: 50px; */
+  /* height: 50px; */
+  width: 10em;
+  height: 4em;
+  vertical-align: inherit;
+  display: table-cell;
+
+  border: solid 5px black;
+  padding: .5em;
+
+  text-transform: uppercase;
+  font-weight: bold;
+  text-align: internal-center;
+
+  background-color: #060ce9;
+  color: white;
+  text-shadow: darkgoldenrod 1px 1px;
+  
+}
+
+#board td {
+  /* width: 50px;
+  height: 50px; */
+  height: 4em;
+  width: 10em;
+
+  border: solid 5px black;
+  
+  /* color: white; */
+  text-align: center;
+  
+  display: table-cell;
+  padding: .5em;
+}
+
+table {
+  display: table;
+  margin: 0 auto;
+  border-color: grey;
+  border-collapse: collapse;
+  border-spacing: 2px;
+  box-sizing: border-box;
+  text-indent: initial;
+  
+}
+
+.hidden-question {
+  color: gold;
+  font-weight: bold;
+  font-size: 1.5em;
+  background-color: #060ce9;
+  cursor: pointer;
+}
+
+.showing-question {
+    color: white;
+  font-weight: bold;
+  font-size: 1em;
+  background-color: #060ce9;
+  cursor: pointer;
+}
+
+.showing-answer {
+    color: white;
+  font-weight: bold;
+  font-size: 1em;
+  background-color: #28a200;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none;
+}
+
+#spinner {
+  position: fixed;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  color: white;
+  font-size: 80px;
+}
